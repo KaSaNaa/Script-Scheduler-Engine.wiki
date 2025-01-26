@@ -94,7 +94,7 @@ Loads tasks from the specified JSON file and adds them to the scheduler.
 
 Initializes the scheduler by setting up necessary data structures.
 
-### [`start_scheduler_thread()`]()
+### [`start_scheduler_thread()`](Documentation.md/#start_scheduler_threadvoid)
 
 Starts the scheduler in a separate thread.
 
