@@ -1,4 +1,4 @@
-# Documentation of Methods and Their Flow of Process
+# Documentation
 
 ## `start_scheduler_thread(void)`
 
