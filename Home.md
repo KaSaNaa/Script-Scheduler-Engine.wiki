@@ -98,13 +98,13 @@ Initializes the scheduler by setting up necessary data structures.
 
 Starts the scheduler in a separate thread.
 
-### [`add_task(Task task)`]()
+### [`add_task(Task task)`](Documentation/#add_tasktask-task)
 
 Adds a task to the scheduler's task queue.
 
 ## func.c
 
-### [`execute_script(const char *script)`]()
+### [`execute_script(const char *script)`](Documentation/#execute_scriptconst-char-script)
 
 Executes the specified script. Supports various script types such as Python and Bash.
 

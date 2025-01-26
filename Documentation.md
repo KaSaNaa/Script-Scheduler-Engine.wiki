@@ -1,6 +1,8 @@
 # Documentation
 
-## `start_scheduler_thread(void)`
+## `scheduler.c`
+
+### `start_scheduler_thread(void)`
 
 ```c
 void start_scheduler_thread(void) {
@@ -43,3 +45,195 @@ The `start_scheduler_thread` function is responsible for creating and starting a
    The `pthread_detach` function is called to detach the newly created thread. Detaching a thread means that its resources will be automatically released back to the system when the thread terminates, without the need for another thread to join with it using `pthread_join`. This is useful for threads that run independently and do not need to return a result to the creating thread.
 
 By calling `pthread_create` and `pthread_detach`, the `start_scheduler_thread` function ensures that the scheduler runs in a separate thread, allowing the main program to continue executing concurrently. This is essential for a scheduling system, as it allows tasks to be managed and executed in the background without blocking the main program's execution.
+
+### `add_task(Task task)`
+
+```c
+bool add_task(Task task) {
+    pthread_mutex_lock(&queue_mutex);
+    if (task_count >= MAX_TASKS) {
+        pthread_mutex_unlock(&queue_mutex);
+        return false;
+    }
+    task_queue[task_count++] = task;
+    pthread_cond_signal(&queue_cond);
+    pthread_mutex_unlock(&queue_mutex);
+    return true;
+}
+
+```
+
+The `add_task` function is responsible for adding a new task to the task queue in a thread-safe manner. This function uses POSIX thread (pthread) synchronization mechanisms to ensure that the task queue is accessed safely by multiple threads. Let's break down the function step by step:
+
+1. **Locking the Mutex**:
+
+   ```c
+   pthread_mutex_lock(&queue_mutex);
+   ```
+
+   The function begins by locking the `queue_mutex` using `pthread_mutex_lock`. This ensures that only one thread can access the critical section of code that modifies the task queue at a time, preventing race conditions.
+
+2. **Checking the Queue Capacity**:
+
+   ```c
+   if (task_count >= MAX_TASKS) {
+       pthread_mutex_unlock(&queue_mutex);
+       return false;
+   }
+   ```
+
+   The function checks if the task queue has reached its maximum capacity (`MAX_TASKS`). If the queue is full, it unlocks the mutex using `pthread_mutex_unlock` and returns `false`, indicating that the task could not be added.
+
+3. **Adding the Task to the Queue**:
+
+   ```c
+   task_queue[task_count++] = task;
+   ```
+
+   If there is space in the queue, the function adds the new task to the `task_queue` at the position indicated by `task_count`. It then increments `task_count` to reflect the addition of the new task.
+
+4. **Signaling the Condition Variable**:
+
+   ```c
+   pthread_cond_signal(&queue_cond);
+   ```
+
+   After adding the task, the function signals the `queue_cond` condition variable using `pthread_cond_signal`. This wakes up any threads that are waiting for tasks to be added to the queue, allowing them to proceed with processing the new task.
+
+5. **Unlocking the Mutex**:
+
+   ```c
+   pthread_mutex_unlock(&queue_mutex);
+   ```
+
+   The function then unlocks the `queue_mutex` using `pthread_mutex_unlock`, allowing other threads to access the task queue.
+
+6. **Returning Success**:
+
+   ```c
+   return true;
+   ```
+
+   Finally, the function returns `true` to indicate that the task was successfully added to the queue.
+
+In summary, the `add_task` function ensures that tasks are added to the task queue in a thread-safe manner by using a mutex to protect the critical section and a condition variable to signal waiting threads. This allows multiple threads to safely add and process tasks concurrently.
+
+## `func.c`
+
+### execute_script(const char *script)
+
+```c
+void execute_script(const char *script) {
+    char cwd[256];
+    if (getcwd(cwd, sizeof(cwd)) != NULL) {
+        printf("Current working dir: %s\n", cwd);
+    } else {
+        perror("getcwd() error");
+    }
+    if (access(script, F_OK) != -1) {
+        printf("Script file exists: %s\n", script);
+    } else {
+        printf("Script file does not exist: %s\n", script);
+        return;
+    }
+    if (access(script, X_OK) != 0) {
+        printf("Script file is not executable: %s\n", script);
+        return;
+    }
+    char command[256];
+    const char *ext = strrchr(script, '.');
+    if (ext != NULL) {
+        if (strcmp(ext, ".sh") == 0) {
+            snprintf(command, sizeof(command), "bash %s", script);
+        } else if (strcmp(ext, ".py") == 0) {
+            snprintf(command, sizeof(command), "python3 %s", script);
+        } else {
+            printf("Unsupported script type: %s\n", ext);
+            return;
+        }
+    } else {
+        printf("No file extension found in script: %s\n", script);
+        return;
+    }
+    printf("Executing command: %s\n", command);
+    int result = system(command);
+    if (result != 0) {
+        printf("Command execution failed with code: %d\n", result);
+    }
+}
+```
+
+The `execute_script` function is designed to execute a script file specified by the `script` parameter. It performs several checks and preparations before actually running the script. Let's break down the function step by step:
+
+1. **Get Current Working Directory**:
+
+   ```c
+   char cwd[256];
+   if (getcwd(cwd, sizeof(cwd)) != NULL) {
+       printf("Current working dir: %s\n", cwd);
+   } else {
+       perror("getcwd() error");
+   }
+   ```
+
+   The function first attempts to retrieve the current working directory using the `getcwd` function. If successful, it prints the current directory. If it fails, it prints an error message using `perror`.
+
+2. **Check if Script File Exists**:
+
+   ```c
+   if (access(script, F_OK) != -1) {
+       printf("Script file exists: %s\n", script);
+   } else {
+       printf("Script file does not exist: %s\n", script);
+       return;
+   }
+   ```
+
+   The function then checks if the script file exists using the `access` function with the `F_OK` flag. If the file exists, it prints a confirmation message. If the file does not exist, it prints an error message and returns early.
+
+3. **Check if Script File is Executable**:
+
+   ```c
+   if (access(script, X_OK) != 0) {
+       printf("Script file is not executable: %s\n", script);
+       return;
+   }
+   ```
+
+   Next, the function checks if the script file is executable using the `access` function with the `X_OK` flag. If the file is not executable, it prints an error message and returns early.
+
+4. **Determine Script Type and Prepare Command**:
+
+   ```c
+   char command[256];
+   const char *ext = strrchr(script, '.');
+   if (ext != NULL) {
+       if (strcmp(ext, ".sh") == 0) {
+           snprintf(command, sizeof(command), "bash %s", script);
+       } else if (strcmp(ext, ".py") == 0) {
+           snprintf(command, sizeof(command), "python3 %s", script);
+       } else {
+           printf("Unsupported script type: %s\n", ext);
+           return;
+       }
+   } else {
+       printf("No file extension found in script: %s\n", script);
+       return;
+   }
+   ```
+
+   The function then determines the type of the script based on its file extension. It uses the `strrchr` function to find the last occurrence of a dot (`.`) in the script file name. If an extension is found, it checks if the extension is `.sh` (for shell scripts) or `.py` (for Python scripts) and prepares the appropriate command using `snprintf`. If the extension is unsupported or not found, it prints an error message and returns early.
+
+5. **Execute the Command**:
+
+   ```c
+   printf("Executing command: %s\n", command);
+   int result = system(command);
+   if (result != 0) {
+       printf("Command execution failed with code: %d\n", result);
+   }
+   ```
+
+   Finally, the function prints the command to be executed and uses the `system` function to run it. If the command execution fails (i.e., the return code is not zero), it prints an error message with the failure code.
+
+In summary, the `execute_script` function performs several checks to ensure the script file exists and is executable, determines the appropriate command to run based on the script's file extension, and then executes the command. It provides detailed logging at each step to help diagnose any issues that may arise.
