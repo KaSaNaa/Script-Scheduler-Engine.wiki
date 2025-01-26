@@ -40,7 +40,7 @@ This project is designed to schedule and execute scripts at specified times. It 
 
 ## Configuration
 
-- Adding a New Script
+### Adding a New Script
 
 1. Edit the `config.json` file to add your script:
 
