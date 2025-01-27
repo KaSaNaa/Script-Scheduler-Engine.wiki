@@ -74,48 +74,48 @@ The project consists of the following main components:
 - `include/scheduler.h`: Header file for the scheduler.
 - `include/func.h`: Header file for utility functions.
 
-# Functions and Methods
+## Functions and Methods
 
 You can access a detailed guide on how these methods work to perform the required actions by clicking on them.
 
-## main.c
+### main.c
 
-### [`main()`]()
+#### [`main()`](Documentation/#)
 
 The entry point of the application. It initializes the scheduler, starts the scheduler thread, loads tasks from the JSON configuration file, sets up signal handlers, and starts the watchdog.
 
-### [`load_tasks_from_json(const char *filename)`]()
+#### [`load_tasks_from_json(const char *filename)`](Documentation/#load_tasks_from_jsonconst-char-filename)
 
 Loads tasks from the specified JSON file and adds them to the scheduler.
 
-## scheduler.c
+### scheduler.c
 
-### [`initialize_scheduler()`]()
+#### [`initialize_scheduler()`](Documentation/#)
 
 Initializes the scheduler by setting up necessary data structures.
 
-### [`start_scheduler_thread()`](Documentation/#start_scheduler_threadvoid)
+#### [`start_scheduler_thread()`](Documentation/#start_scheduler_threadvoid)
 
 Starts the scheduler in a separate thread.
 
-### [`add_task(Task task)`](Documentation/#add_tasktask-task)
+#### [`add_task(Task task)`](Documentation/#add_tasktask-task)
 
 Adds a task to the scheduler's task queue.
 
-## func.c
+### func.c
 
-### [`execute_script(const char *script)`](Documentation/#execute_scriptconst-char-script)
+#### [`execute_script(const char *script)`](Documentation/#execute_scriptconst-char-script)
 
 Executes the specified script. Supports various script types such as Python and Bash.
 
-### [`handle_shutdown(int signum)`]()
+#### [`handle_shutdown(int signum)`](Documentation/#handle_shutdownint-signum)
 
 Handles system signals for graceful shutdown.
 
-### [`setup_signal_handlers()`]()
+#### [`setup_signal_handlers()`](Documentation/#setup_signal_handlers)
 
 Sets up signal handlers for SIGINT and SIGTERM.
 
-### [`start_watchdog()`]()
+#### [`start_watchdog()`](Documentation/#start_watchdog)
 
 Starts the watchdog process that monitors the scheduler and restarts it if it crashes.
