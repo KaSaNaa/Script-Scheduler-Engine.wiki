@@ -120,7 +120,7 @@ In summary, the `add_task` function ensures that tasks are added to the task que
 
 ## `func.c`
 
-### execute_script(const char *script)
+### `execute_script(const char *script)`
 
 ```c
 void execute_script(const char *script) {
@@ -237,3 +237,65 @@ The `execute_script` function is designed to execute a script file specified by 
    Finally, the function prints the command to be executed and uses the `system` function to run it. If the command execution fails (i.e., the return code is not zero), it prints an error message with the failure code.
 
 In summary, the `execute_script` function performs several checks to ensure the script file exists and is executable, determines the appropriate command to run based on the script's file extension, and then executes the command. It provides detailed logging at each step to help diagnose any issues that may arise.
+
+### `log_error(const char *message)`
+
+The `log_error` function is designed to log error messages to a file. It takes a single parameter, `message`, which is a string containing the error message to be logged. Let's break down the function step by step:
+
+1. **Opening the Log File**:
+
+   ```c
+   FILE *log_file = fopen("logs/scheduler.log", "a");
+   ```
+
+   The function attempts to open the log file `scheduler.log` in append mode (`"a"`). This means that new log entries will be added to the end of the file without overwriting existing content. If the file does not exist, it will be created.
+
+2. **Checking if the File Opened Successfully**:
+
+   ```c
+   if (log_file) {
+   ```
+
+   The function checks if the file was successfully opened. If `log_file` is not `NULL`, the file was opened successfully.
+
+3. **Getting the Current Time**:
+
+   ```c
+   time_t now = time(NULL);
+   char timestamp[20];
+   strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", localtime(&now));
+   ```
+
+   The function retrieves the current time using the `time` function and stores it in the `now` variable. It then formats the current time as a timestamp string in the format `YYYY-MM-DD HH:MM:SS` using the `strftime` function.
+
+4. **Writing the Log Entry**:
+
+   ```c
+   fprintf(log_file, "[%s] ERROR: %s: %s\n", timestamp, message, strerror(errno));
+   ```
+
+   The function writes the log entry to the file using `fprintf`. The log entry includes the timestamp, the error message passed to the function, and the string representation of the current value of `errno` (a global variable that stores the error code of the last system call that failed). The `strerror` function is used to convert the `errno` value to a human-readable string.
+
+5. **Closing the Log File**:
+
+   ```c
+   fclose(log_file);
+   ```
+
+   After writing the log entry, the function closes the log file using `fclose` to ensure that all data is properly flushed to the file and resources are released.
+
+6. **Handling File Open Failure**:
+
+   ```c
+   } else {
+     perror("Failed to open log file. Create the directory /log if it does not exist.");
+   }
+   ```
+
+   If the log file could not be opened, the function prints an error message to the standard error stream using `perror`. This message indicates that the log file could not be opened and suggests creating the
+
+logs
+
+ directory if it does not exist.
+
+In summary, the `log_error` function provides a way to log error messages to a file with a timestamp and additional error information. It ensures that log entries are appended to the file and handles cases where the log file cannot be opened. This function is useful for debugging and monitoring the behavior of the application.
